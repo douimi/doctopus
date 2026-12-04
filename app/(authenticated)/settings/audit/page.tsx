@@ -31,6 +31,7 @@ const ACTION_LABEL: Record<string, string> = {
   'consultation.delete': 'Consultation supprimée',
   'consultation.finalize': 'Consultation terminée',
   'consultation.follow_up_updated': 'Suivi mis à jour',
+  'consultation.export': 'Export Excel des consultations',
   'prescription.item_added': "Médicament ajouté à l’ordonnance",
   'prescription.printed': 'Ordonnance imprimée',
   'admin.tenant.grant_credits': 'Crédits IA accordés (admin)',

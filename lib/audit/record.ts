@@ -22,6 +22,7 @@ export type AuditAction =
   | 'consultation.price_set'
   | 'consultation.payment_received'
   | 'consultation.follow_up_updated'
+  | 'consultation.export'
   | 'prescription.item_added'
   | 'prescription.printed'
   | 'ai.chat_message_sent'

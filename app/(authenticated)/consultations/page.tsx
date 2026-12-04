@@ -8,6 +8,7 @@ import {
   type ConsultationSortDir,
 } from '@/lib/consultations/queries';
 import { Avatar } from '@/components/ui/avatar';
+import { ExportConsultationsButton } from '@/components/consultations/export-dialog';
 import { buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { LiveSearchInput } from '@/components/ui/live-search-input';
@@ -152,6 +153,7 @@ export default async function ConsultationsPage({ searchParams }: Props) {
         }
         actions={
           <>
+            <ExportConsultationsButton />
             <Link href="/suivis/new" className={buttonVariants({ variant: 'secondary' })}>
               <RefreshCw aria-hidden />
               Nouveau suivi

@@ -40,6 +40,8 @@ import { MonthlyTable } from './monthly-table';
 import { MethodChart } from './method-chart';
 import { OutstandingTable } from './outstanding-table';
 import { TopPatientsTable } from './top-patients-table';
+import { ExportConsultationsButton } from '@/components/consultations/export-dialog';
+import { casablancaYmdString } from '@/lib/time';
 
 export const dynamic = 'force-dynamic';
 
@@ -180,7 +182,18 @@ export default async function StatsPage({
 
   return (
     <>
-      <PageHeader title="Statistiques" description="Recettes et activité du cabinet." />
+      <PageHeader
+        title="Statistiques"
+        description="Recettes et activité du cabinet."
+        actions={
+          <ExportConsultationsButton
+            defaultRange={{
+              from: casablancaYmdString(period.startUtc),
+              to: casablancaYmdString(new Date(period.endUtc.getTime() - 1)),
+            }}
+          />
+        }
+      />
       <PageBody>
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">

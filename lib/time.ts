@@ -152,3 +152,49 @@ function casablancaLocalToUtc(y: number, m: number, d: number, h: number, min: n
   const offsetMs = guess.getTime() - localAsUtc;
   return new Date(guess.getTime() + offsetMs);
 }
+
+const YMD_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** 'YYYY-MM-DD' → parts, or null when malformed / not a real calendar day. */
+export function parseYmd(s: string | null | undefined): { y: number; m: number; d: number } | null {
+  const match = s ? YMD_RE.exec(s) : null;
+  if (!match) return null;
+  const y = Number(match[1]);
+  const m = Number(match[2]);
+  const d = Number(match[3]);
+  const probe = new Date(Date.UTC(y, m - 1, d));
+  if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) return null;
+  return { y, m, d };
+}
+
+/** Casablanca calendar day of an instant, as 'YYYY-MM-DD'. */
+export function casablancaYmdString(at: Date): string {
+  const { y, m, d } = casablancaYmd(at);
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+/** [from 00:00, day after `to` 00:00) Casablanca, as UTC instants. Inputs are 'YYYY-MM-DD'. */
+export function dayRangeBoundsUtc(from: string, to: string): StatsPeriod | null {
+  const a = parseYmd(from);
+  const b = parseYmd(to);
+  if (!a || !b) return null;
+  const startUtc = casablancaLocalToUtc(a.y, a.m, a.d, 0, 0);
+  const next = new Date(Date.UTC(b.y, b.m - 1, b.d + 1));
+  const endUtc = casablancaLocalToUtc(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), 0, 0);
+  return endUtc > startUtc ? { startUtc, endUtc } : null;
+}
+
+/** Casablanca wall-clock parts of an instant (for spreadsheets, which have no time zones). */
+export function casablancaWallClock(at: Date): { y: number; m: number; d: number; h: number; min: number } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: CABINET_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(at);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)!.value);
+  return { y: get('year'), m: get('month'), d: get('day'), h: get('hour') % 24, min: get('minute') };
+}
